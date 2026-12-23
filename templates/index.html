@@ -1,0 +1,43 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Weather Finder</title>
+  <link rel="stylesheet" href="{% static 'weather/css/styles.css' %}">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Weather Finder</h1>
+      <p>Get current weather for a country, city, or other location.</p>
+    </header>
+    <section class="panel" aria-label="Weather search">
+      <form method="post">
+        {% csrf_token %}
+        <label for="city">Search location</label>
+        <div class="search-row">
+          <input id="city" name="city" type="text" maxlength="100" value="{{ query }}" placeholder="For example, Nairobi or Kenya" required>
+          <button type="submit">Get weather</button>
+        </div>
+        <p class="hint">Weather is shown for the best matching location.</p>
+      </form>
+      {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+      {% if result %}
+        <article class="weather" aria-live="polite">
+          <h2>{{ result.location_name }}{% if result.country %}, {{ result.country }}{% endif %}</h2>
+          <p class="condition">{{ result.condition }}{% if result.country_code %} · {{ result.country_code }}{% endif %}</p>
+          <p class="temperature">{{ result.temperature|floatformat:1 }}°C</p>
+          <dl class="details">
+            <div><dt>Feels like</dt><dd>{{ result.feels_like|floatformat:1 }}°C</dd></div>
+            <div><dt>Humidity</dt><dd>{{ result.humidity }}%</dd></div>
+            <div><dt>Pressure</dt><dd>{{ result.pressure|floatformat:0 }} hPa</dd></div>
+            <div><dt>Coordinates</dt><dd>{{ result.latitude|floatformat:2 }}, {{ result.longitude|floatformat:2 }}</dd></div>
+          </dl>
+        </article>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>
